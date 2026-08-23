@@ -1,6 +1,6 @@
 # timSkills
 
-A collection of agent skills I want on every machine, available to every agent that reads `~/.codex/skills`.
+A collection of agent skills I want on every machine, available to every agent that reads a global skills dir.
 
 ## Layout
 
@@ -14,4 +14,28 @@ A collection of agent skills I want on every machine, available to every agent t
   | Cursor | `~/.cursor/skills` | `CURSOR_HOME` |
   | OpenCode | `~/.config/opencode/skills` | none |
 
-Run the script after cloning on a new machine. It skips a harness when its config dir is missing, so you only need the tools you actually use. Set `FORCE_ALL=1` to link anyway. Existing links and files are left alone.
+- `skills.json` is the registry. Every skill in `skills/` needs an entry there.
+- `scripts/update-skills.py` re-downloads skills whose entry has a `repo`, and warns about any skill missing from the registry.
+
+## Registry
+
+A custom skill needs only:
+
+```json
+"unslop": { "origin": "custom" }
+```
+
+A skill from a git repo also records where it came from:
+
+```json
+"pdf": {
+	"repo": "https://github.com/anthropics/skills",
+	"ref": "main",
+	"path": "skills/pdf"
+}
+```
+
+`ref` defaults to `main` and must be a branch or tag, not a commit SHA. `path` points at the folder holding `SKILL.md`; leave it out and the script finds it, failing if the repo holds more than one.
+
+Run `python3 scripts/update-skills.py` to pull the latest version of every external skill. The diff lands in git, so you review updates before committing them.
+
