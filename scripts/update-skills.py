@@ -45,6 +45,21 @@ def ignore_junk(directory, names):
 	return [name for name in names if name == ".DS_Store"]
 
 
+def apply_patches(name, entry):
+	for index, patch in enumerate(entry.get("patches", [])):
+		pattern = patch.get("file", "SKILL.md")
+		matches = sorted(path for path in (skills_dir / name).rglob(pattern) if path.is_file())
+		if not matches:
+			fail(f"{name}: patch {index}: no file matches \"{pattern}\"")
+		find = patch["find"]
+		replace = patch["replace"]
+		for path in matches:
+			text = path.read_text()
+			if find not in text:
+				fail(f"{name}: patch {index}: text not found in {path.relative_to(skills_dir)}:\n{find}")
+			path.write_text(text.replace(find, replace))
+
+
 def sync(name, entry, work_root):
 	repo = entry.get("repo")
 	ref = entry.get("ref", "main")
@@ -62,6 +77,7 @@ def sync(name, entry, work_root):
 	if destination.exists():
 		shutil.rmtree(destination)
 	staging.replace(destination)
+	apply_patches(name, entry)
 	print(f"Updated: {name} <- {repo} ({ref})")
 
 
