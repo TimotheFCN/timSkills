@@ -41,6 +41,10 @@ def find_skill_dir(checkout, wanted_path):
 	return candidates[0]
 
 
+def ignore_junk(directory, names):
+	return [name for name in names if name == ".DS_Store"]
+
+
 def sync(name, entry, work_root):
 	repo = entry.get("repo")
 	ref = entry.get("ref", "main")
@@ -54,7 +58,7 @@ def sync(name, entry, work_root):
 
 	destination = skills_dir / name
 	staging = work_root / f"{name}.staging"
-	shutil.copytree(skill_dir, staging)
+	shutil.copytree(skill_dir, staging, ignore=ignore_junk)
 	if destination.exists():
 		shutil.rmtree(destination)
 	staging.replace(destination)
