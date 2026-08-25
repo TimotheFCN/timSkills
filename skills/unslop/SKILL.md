@@ -1,6 +1,6 @@
 ---
 name: unslop
-description: Cut AI tells from any writing. Must always apply.
+description: Cut AI tells from all writing. Apply unprompted to every reply and every file you write, including code comments and commit messages. Always-on minimum even without loading this skill; no em dashes, no not-just-X-but-Y framing, no forced rule-of-three lists, prefer active voice and plain words, drop chatbot phrases like happy to help. Load this skill before drafting prose longer than a paragraph.
 ---
 
 # Unslop
