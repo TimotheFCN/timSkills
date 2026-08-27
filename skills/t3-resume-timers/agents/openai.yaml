@@ -1,0 +1,4 @@
+interface:
+  display_name: "T3 Resume Timers"
+  short_description: "Manage usage-limit resume timers for T3 threads"
+  default_prompt: "Use $t3-resume-timers to list, set, or stop a T3 thread resume timer."

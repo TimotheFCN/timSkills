@@ -1,0 +1,388 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+readonly default_message='The usage limit has reset. Resume work from where you stopped.'
+readonly uuid_pattern='^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$'
+readonly timer_id_pattern='^[0-9a-f]{16}$'
+
+readonly script_path="$(readlink -f "$0")"
+readonly user_home="${T3_RESUME_USER_HOME:-$(getent passwd "$(id -u)" | cut -d: -f6)}"
+readonly t3_base_dir="${T3_BASE_DIR:-$user_home/.t3}"
+readonly t3_server_url="${T3_SERVER_URL:-http://127.0.0.1:3773}"
+readonly t3_bin="${T3_BIN:-t3}"
+readonly state_dir="${T3_RESUME_STATE_DIR:-${XDG_STATE_HOME:-$user_home/.local/state}/t3-resume-timers}"
+readonly unit_dir="${T3_RESUME_UNIT_DIR:-${XDG_CONFIG_HOME:-$user_home/.config}/systemd/user}"
+
+temporary_session_id=''
+session_token=''
+
+usage() {
+  cat >&2 <<'EOF'
+Usage:
+  manage-timers list
+  manage-timers set ENVIRONMENT_ID/THREAD_ID 'YYYY-MM-DD HH:MM:SS TIMEZONE'
+  manage-timers stop TIMER_ID
+EOF
+  exit 64
+}
+
+fail() {
+  printf 'Error: %s\n' "$1" >&2
+  exit "${2:-1}"
+}
+
+require_command() {
+  command -v "$1" >/dev/null 2>&1 || fail "Required command not found: $1" 69
+}
+
+validate_timer_id() {
+  [[ $1 =~ $timer_id_pattern ]] || fail "Invalid timer ID: $1" 64
+}
+
+parse_thread_ref() {
+  local thread_ref=$1
+  [[ $thread_ref == */* ]] || fail 'Thread reference must be ENVIRONMENT_ID/THREAD_ID.' 64
+  [[ $thread_ref != */*/* ]] || fail 'Thread reference must contain exactly one slash.' 64
+
+  environment_id=${thread_ref%%/*}
+  thread_id=${thread_ref#*/}
+  [[ $environment_id =~ $uuid_pattern ]] || fail "Invalid environment ID: $environment_id" 64
+  [[ $thread_id =~ $uuid_pattern ]] || fail "Invalid thread ID: $thread_id" 64
+}
+
+read_local_environment_id() {
+  local environment_id_file="$t3_base_dir/userdata/environment-id"
+  [ -f "$environment_id_file" ] || fail "T3 environment ID not found at $environment_id_file" 69
+  tr -d '\r\n' <"$environment_id_file"
+}
+
+check_local_environment() {
+  local wanted_environment_id=$1
+  local local_environment_id
+  local_environment_id=$(read_local_environment_id)
+  [ "$wanted_environment_id" = "$local_environment_id" ] ||
+    fail "Thread belongs to environment $wanted_environment_id, but this machine is $local_environment_id." 65
+}
+
+cleanup_auth() {
+  session_token=''
+  if [ -n "$temporary_session_id" ]; then
+    "$t3_bin" auth session revoke --base-dir "$t3_base_dir" "$temporary_session_id" \
+      >/dev/null 2>&1 || true
+    temporary_session_id=''
+  fi
+}
+trap cleanup_auth EXIT
+
+open_auth_session() {
+  local issued_session
+  issued_session=$(
+    "$t3_bin" auth session issue \
+      --base-dir "$t3_base_dir" \
+      --ttl 5m \
+      --label t3-resume-timers \
+      --subject t3-resume-timers \
+      --json
+  )
+  temporary_session_id=$(jq -er '.sessionId' <<<"$issued_session")
+  session_token=$(jq -er '.token' <<<"$issued_session")
+}
+
+get_thread_snapshot() {
+  local thread_id=$1
+  curl --fail-with-body --silent --show-error \
+    --retry 30 \
+    --retry-all-errors \
+    --retry-delay 2 \
+    --retry-max-time 120 \
+    --connect-timeout 5 \
+    --max-time 15 \
+    -H "Authorization: Bearer $session_token" \
+    "$t3_server_url/api/orchestration/threads/$thread_id"
+}
+
+uuid_from_digest() {
+  local digest=$1
+  printf '%s-%s-4%s-a%s-%s\n' \
+    "${digest:0:8}" "${digest:8:4}" "${digest:13:3}" "${digest:17:3}" "${digest:20:12}"
+}
+
+metadata_path() {
+  printf '%s/%s.json\n' "$state_dir" "$1"
+}
+
+unit_base() {
+  printf 't3-resume-%s\n' "$1"
+}
+
+write_atomic() {
+  local destination=$1
+  local mode=$2
+  local temporary_file
+  temporary_file=$(mktemp "${destination}.tmp.XXXXXX")
+  cat >"$temporary_file"
+  chmod "$mode" "$temporary_file"
+  mv -f "$temporary_file" "$destination"
+}
+
+list_timers() {
+  require_command jq
+  require_command systemctl
+
+  printf 'TIMER ID\tSTATUS\tACTIVATION\tTHREAD\n'
+  [ -d "$state_dir" ] || return 0
+
+  local metadata timer_id status timer_unit service_unit timer_active service_result row
+  while IFS= read -r metadata; do
+    timer_id=$(jq -er '.timerId' "$metadata")
+    validate_timer_id "$timer_id"
+    timer_unit="$(unit_base "$timer_id").timer"
+    service_unit="$(unit_base "$timer_id").service"
+    timer_active=$(systemctl --user is-active "$timer_unit" 2>/dev/null || true)
+    service_result=$(systemctl --user show "$service_unit" --property=Result --value 2>/dev/null || true)
+    status=$(jq -er '.status' "$metadata")
+    if [ "$status" != 'fired' ]; then
+      if [ "$service_result" = 'failed' ] || [ "$service_result" = 'exit-code' ]; then
+        status='failed'
+      elif [ "$timer_active" != 'active' ] && [ "$timer_active" != 'waiting' ]; then
+        status='inactive'
+      else
+        status='scheduled'
+      fi
+    fi
+    row=$(jq -er --arg status "$status" '[.timerId, $status, .nextElapse, .threadRef] | @tsv' "$metadata")
+    printf '%s\n' "$row"
+  done < <(find "$state_dir" -maxdepth 1 -type f -name '*.json' -print | sort)
+}
+
+set_timer() {
+  [ "$#" -eq 2 ] || usage
+  local thread_ref=$1
+  local requested_when=$2
+  local environment_id thread_id
+  parse_thread_ref "$thread_ref"
+  check_local_environment "$environment_id"
+  [[ $requested_when != *$'\n'* && $requested_when != *$'\r'* ]] ||
+    fail 'Activation time must be one line.' 64
+
+  require_command "$t3_bin"
+  require_command curl
+  require_command date
+  require_command jq
+  require_command readlink
+  require_command sha256sum
+  require_command systemctl
+  require_command systemd-analyze
+
+  local calendar_output normalized_when next_elapse
+  if ! calendar_output=$(LC_ALL=C systemd-analyze calendar --iterations=2 "$requested_when" 2>&1); then
+    fail "Invalid or elapsed activation time: $requested_when" 64
+  fi
+  if grep -q 'Iteration #2:' <<<"$calendar_output"; then
+    fail 'Recurring calendar expressions are not allowed. Set one absolute future time.' 64
+  fi
+  normalized_when=$(sed -n 's/^[[:space:]]*Normalized form: //p' <<<"$calendar_output")
+  next_elapse=$(sed -n 's/^[[:space:]]*Next elapse: //p' <<<"$calendar_output")
+  [ -n "$normalized_when" ] && [ -n "$next_elapse" ] ||
+    fail "Activation time has no future occurrence: $requested_when" 64
+
+  open_auth_session
+  local snapshot
+  snapshot=$(get_thread_snapshot "$thread_id")
+  jq -e --arg thread_id "$thread_id" '.thread.id == $thread_id' <<<"$snapshot" >/dev/null ||
+    fail "T3 returned the wrong thread for $thread_id." 70
+  cleanup_auth
+
+  local digest message_digest timer_id command_id message_id created_at base
+  digest=$({ printf '%s\0%s' "$thread_ref" "$normalized_when"; } | sha256sum | cut -d' ' -f1)
+  message_digest=$({ printf 'message\0%s' "$digest"; } | sha256sum | cut -d' ' -f1)
+  timer_id=${digest:0:16}
+  command_id=$(uuid_from_digest "$digest")
+  message_id=$(uuid_from_digest "$message_digest")
+  created_at=$(date -u +'%Y-%m-%dT%H:%M:%S.%3NZ')
+  base=$(unit_base "$timer_id")
+
+  mkdir -p "$state_dir" "$unit_dir"
+  jq -n \
+    --arg timerId "$timer_id" \
+    --arg unitBase "$base" \
+    --arg threadRef "$thread_ref" \
+    --arg environmentId "$environment_id" \
+    --arg threadId "$thread_id" \
+    --arg requestedWhen "$requested_when" \
+    --arg normalizedWhen "$normalized_when" \
+    --arg nextElapse "$next_elapse" \
+    --arg message "$default_message" \
+    --arg commandId "$command_id" \
+    --arg messageId "$message_id" \
+    --arg createdAt "$created_at" \
+    '{
+      timerId: $timerId,
+      unitBase: $unitBase,
+      threadRef: $threadRef,
+      environmentId: $environmentId,
+      threadId: $threadId,
+      requestedWhen: $requestedWhen,
+      normalizedWhen: $normalizedWhen,
+      nextElapse: $nextElapse,
+      message: $message,
+      commandId: $commandId,
+      messageId: $messageId,
+      createdAt: $createdAt,
+      status: "scheduled"
+    }' | write_atomic "$(metadata_path "$timer_id")" 0600
+
+  printf '%s\n' \
+    '[Unit]' \
+    "Description=T3 usage-limit resume timer $timer_id" \
+    'After=t3code.service' \
+    'Requires=t3code.service' \
+    '' \
+    '[Service]' \
+    'Type=oneshot' \
+    'Restart=on-failure' \
+    'RestartSec=30s' \
+    "ExecStart=$script_path fire $timer_id" |
+    write_atomic "$unit_dir/$base.service" 0644
+
+  printf '%s\n' \
+    '[Unit]' \
+    "Description=T3 usage-limit resume timer $timer_id" \
+    '' \
+    '[Timer]' \
+    "OnCalendar=$normalized_when" \
+    'Persistent=true' \
+    'AccuracySec=1s' \
+    "Unit=$base.service" \
+    '' \
+    '[Install]' \
+    'WantedBy=timers.target' |
+    write_atomic "$unit_dir/$base.timer" 0644
+
+  systemctl --user daemon-reload
+  systemctl --user enable --now "$base.timer" >/dev/null 2>&1
+
+  printf 'Timer ID: %s\nThread: %s\nActivation: %s\nMessage: %s\n' \
+    "$timer_id" "$thread_ref" "$next_elapse" "$default_message"
+}
+
+stop_timer() {
+  [ "$#" -eq 1 ] || usage
+  local timer_id=$1
+  validate_timer_id "$timer_id"
+  require_command systemctl
+
+  local base metadata timer_file service_file
+  base=$(unit_base "$timer_id")
+  metadata=$(metadata_path "$timer_id")
+  timer_file="$unit_dir/$base.timer"
+  service_file="$unit_dir/$base.service"
+  if [ ! -e "$metadata" ] && [ ! -e "$timer_file" ] && [ ! -e "$service_file" ]; then
+    fail "Timer not found: $timer_id" 66
+  fi
+
+  systemctl --user disable --now "$base.timer" >/dev/null 2>&1 || true
+  systemctl --user stop "$base.service" >/dev/null 2>&1 || true
+  systemctl --user reset-failed "$base.service" >/dev/null 2>&1 || true
+  rm -f -- "$metadata" "$timer_file" "$service_file"
+  systemctl --user daemon-reload
+  printf 'Stopped and removed timer %s.\n' "$timer_id"
+}
+
+fire_timer() {
+  [ "$#" -eq 1 ] || usage
+  local timer_id=$1
+  validate_timer_id "$timer_id"
+  local metadata
+  metadata=$(metadata_path "$timer_id")
+  [ -f "$metadata" ] || fail "Timer metadata not found: $timer_id" 66
+
+  require_command "$t3_bin"
+  require_command curl
+  require_command date
+  require_command jq
+
+  local status environment_id thread_id message command_id message_id
+  status=$(jq -er '.status' "$metadata")
+  if [ "$status" = 'fired' ]; then
+    printf 'Timer %s already fired.\n' "$timer_id"
+    return 0
+  fi
+  environment_id=$(jq -er '.environmentId' "$metadata")
+  thread_id=$(jq -er '.threadId' "$metadata")
+  message=$(jq -er '.message' "$metadata")
+  command_id=$(jq -er '.commandId' "$metadata")
+  message_id=$(jq -er '.messageId' "$metadata")
+  check_local_environment "$environment_id"
+
+  open_auth_session
+  local snapshot runtime_mode interaction_mode created_at payload result sequence fired_at temporary_file
+  snapshot=$(get_thread_snapshot "$thread_id")
+  runtime_mode=$(jq -er '.thread.runtimeMode' <<<"$snapshot")
+  interaction_mode=$(jq -er '.thread.interactionMode' <<<"$snapshot")
+  created_at=$(date -u +'%Y-%m-%dT%H:%M:%S.%3NZ')
+  payload=$(
+    jq -nc \
+      --arg commandId "$command_id" \
+      --arg threadId "$thread_id" \
+      --arg messageId "$message_id" \
+      --arg text "$message" \
+      --arg runtimeMode "$runtime_mode" \
+      --arg interactionMode "$interaction_mode" \
+      --arg createdAt "$created_at" \
+      '{
+        type: "thread.turn.start",
+        commandId: $commandId,
+        threadId: $threadId,
+        message: {
+          messageId: $messageId,
+          role: "user",
+          text: $text,
+          attachments: []
+        },
+        runtimeMode: $runtimeMode,
+        interactionMode: $interactionMode,
+        createdAt: $createdAt
+      }'
+  )
+  result=$(
+    curl --fail-with-body --silent --show-error \
+      --retry 30 \
+      --retry-all-errors \
+      --retry-delay 2 \
+      --retry-max-time 120 \
+      --connect-timeout 5 \
+      --max-time 15 \
+      -H "Authorization: Bearer $session_token" \
+      -H 'Content-Type: application/json' \
+      --data "$payload" \
+      "$t3_server_url/api/orchestration/dispatch"
+  )
+  sequence=$(jq -er '.sequence' <<<"$result")
+  cleanup_auth
+
+  fired_at=$(date -u +'%Y-%m-%dT%H:%M:%S.%3NZ')
+  temporary_file=$(mktemp "${metadata}.tmp.XXXXXX")
+  jq --arg firedAt "$fired_at" --argjson sequence "$sequence" \
+    '.status = "fired" | .firedAt = $firedAt | .sequence = $sequence' \
+    "$metadata" >"$temporary_file"
+  chmod 0600 "$temporary_file"
+  mv -f "$temporary_file" "$metadata"
+  printf 'Queued T3 resume: timer=%s thread=%s sequence=%s\n' "$timer_id" "$thread_id" "$sequence"
+}
+
+main() {
+  [ "$#" -ge 1 ] || usage
+  local operation=$1
+  shift
+  case "$operation" in
+    list) [ "$#" -eq 0 ] || usage; list_timers ;;
+    set) set_timer "$@" ;;
+    stop) stop_timer "$@" ;;
+    fire) fire_timer "$@" ;;
+    *) usage ;;
+  esac
+}
+
+main "$@"
