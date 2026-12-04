@@ -1,12 +1,13 @@
 # AI slop tells
 
-Patterns that often make a UI read as AI-generated. Each one alone can be fine, and any of them can be the right choice in context. A screen reads as slop when several stack up: the same cream page, italic accent word, eyebrow, pill, three icon cards and arrow buttons that every model produces.
+Patterns that often make a UI read as AI-generated. Each one alone can be fine. A screen reads as slop when several stack up: the same cream page, italic accent word, eyebrow, pill, three icon cards and arrow buttons that every model produces.
 
 ## How to use this list
 
 - **Building:** don't reach for any of these as a default. Use one only when it serves the brand and you can say why.
-- **Reviewing:** count the tells per screen. When several stack up, consider cutting down to the ones that earn their place, starting with the cheapest: badges, eyebrows, arrows, italics, glows.
-- A tell the project chose on purpose (a brand font, a brand cream) stays. The problem is defaults, not the patterns themselves.
+- **Reviewing:** count the tells per screen. Two or more is a reason to cut until at most one deliberate one remains. Cut the cheapest first: badges, eyebrows, arrows, italics, glows.
+- A tell the project chose on purpose (a brand font, a brand cream) stays, when there is evidence of the choice: the design system, brand guidelines or the user. Being already in the code, or harmless on its own, doesn't make it deliberate. The problem is defaults, not the patterns themselves.
+- Report every tell you keep, and why, so the user can decide.
 
 The fix for most of this list is a real design system chosen before building. See "Start from a design system" at the end.
 

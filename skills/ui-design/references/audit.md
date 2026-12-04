@@ -53,9 +53,15 @@ Write each finding as: guideline id, location, problem, fix, impact. Order them:
 3. **Screen-level polish:** spacing and grouping, alignment, button labels, empty states.
 4. **Slop cleanup:** glows, eyebrows, pills, arrows, italic accent words, decorative visuals.
 
-Apply clear, local fixes from groups 1-3 directly. Ask before changing brand fonts, colors or backgrounds, rewriting marketing copy, removing sections, or changing behavior users rely on. Propose those as a short list of before and after options.
+Apply clear, local fixes from all four groups directly. Ask before changing brand fonts, colors or backgrounds, rewriting marketing copy, removing sections, or changing behavior users rely on. Propose those as a short list of before and after options.
 
-Leave a pattern alone when the project deliberately does otherwise and it works, when it doesn't affect users in practice, or when the fix costs more than it gives. Say what you left alone and why.
+Leave a finding unfixed only for one of these reasons, and name it:
+- **Deliberate:** there is evidence the project chose it. The design system or brand guidelines define it, the user asked for it, or it is applied consistently as part of the product's identity. Being already in the code is not evidence.
+- **False positive:** the code doesn't do what the scanner lead suggests.
+- **Needs the user:** it falls under the ask list above.
+- **Not worth it:** the fix costs much more than it gives, such as a large refactor for a small polish gain. This reason doesn't apply to slop tells (S ids). They shape how the whole product is perceived and most are cheap to remove.
+
+Slop tells get a stricter bar. Keep one only when it is deliberate, and keep at most one per screen even then. "It doesn't hurt on its own" is not a reason: the tells read as slop because they stack.
 
 ## 5. Fix in batches
 
@@ -72,4 +78,7 @@ Run the project's typecheck, lint and tests. Then look: before and after screens
 
 ## 7. Report
 
-List the changes grouped by guideline id with their locations, the decisions that need the user (with options), and what you left alone on purpose.
+List:
+- The changes, grouped by guideline id, with their locations.
+- The decisions that need the user, with options.
+- Every flagged item you left unfixed, with its id, location and reason from step 4. This includes scanner leads dismissed as false positives, grouped by id. Nothing flagged is dropped silently.

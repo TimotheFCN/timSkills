@@ -9,6 +9,8 @@ Guidelines and tips for interfaces that look designed rather than generated. The
 
 Context decides. The project's design system, its established patterns and the user's choices come first. In an existing codebase, a pattern that goes against a guideline may be deliberate, or may not matter enough to change; match what is there when adding to it, and suggest changes to existing patterns only in audit mode. Apply a guideline where it makes the result better for the people using it.
 
+Slop tells (anti-slop.md) are the exception to this flexibility. Don't add them without a stated reason, and don't copy them into new work because the existing UI has them. Tell the user about the ones you notice and leave in place.
+
 ## Pick the mode
 
 - **Build:** new UI, or changes to existing UI. Go through "Before building", lean on the defaults below, open references whose trigger matches, and finish with the self-review.
@@ -47,11 +49,11 @@ Reasonable starting points when the project doesn't say otherwise.
 - Data views with loading, empty and error states. Feedback on actions within about 400ms (U1, U2).
 - Buttons that say what they do. Headlines that say what the product does. Labels above fields (U3, U4).
 - Animations around 300ms or less, ease-out to enter and exit, starting near full size rather than scale 0, growing from their trigger, on transform and opacity. Little or no animation on keyboard navigation and all-day hover (M2-M8, M27).
-- Decorative tells used sparingly and on purpose: italic accent words, eyebrows, pills above headlines, arrows on every button, sparkles, glows, three icon cards in a row (anti-slop.md).
+- No decorative tells unless chosen on purpose: italic accent words, eyebrows, pills above headlines, arrows on every button, sparkles, glows, three icon cards in a row (anti-slop.md).
 
 ## Self-review before finishing
 
-1. Count the slop tells you added on each screen. If several stack up, consider cutting down to the ones you can justify.
+1. Count the slop tells on each screen you touched. Cut until at most one deliberate one remains, and report any you keep, with the reason.
 2. Check the states: loading, empty, error, success, long text, missing data.
 3. If you can run the app, look at it at a mobile and a desktop width, in light and dark mode, and use the motion: open and close menus and dialogs, press buttons, tab through with the keyboard.
-4. Name the guideline ids that shaped the result, and any you set aside and why.
+4. Name the guideline ids that shaped the result. List anything flagged that you left as it is, with the reason.
