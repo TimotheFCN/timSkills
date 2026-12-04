@@ -1,6 +1,6 @@
 # Named motion effects
 
-A vocabulary for expressive motion on landing pages, brand moments and rewards. Use the name when discussing a design, and pick an effect for the job in the "Good for" column. Productive app UI follows motion.md, which keeps most of these out (M1, M2, M6): in app UI, bouncy effects such as pop-in and overshoot stay subtle and limited to rare or playful moments. Under reduced motion (M31), drop zoom-through, parallax, shakes and glitches. Keep glitches under three flashes per second.
+A vocabulary for expressive motion on landing pages, brand moments and rewards. Use the name when discussing a design, and pick an effect for the job in the "Good for" column. In productive app UI, motion.md suggests keeping most of these out (M1, M2, M6): in app UI, bouncy effects such as pop-in and overshoot stay subtle and limited to rare or playful moments. Under reduced motion (M31), drop zoom-through, parallax, shakes and glitches. Keep glitches under three flashes per second. Further reading: Shohei Ohtaki's motion work.
 
 | Effect | What it is | Good for | How |
 | --- | --- | --- | --- |

@@ -20,7 +20,7 @@ With tokens: `border-radius: calc(var(--radius-card) - var(--space-card))`. Clam
 
 **L2. Group with spacing, not boxes.** Related items sit close, unrelated groups sit further apart (law of proximity). A form with Name, Email, Phone and then Street, City, ZIP reads as two groups from spacing alone, with no headings or boxes. Before adding a border, divider or card, try a larger gap between groups. Remove borders and dividers that only repeat what spacing already shows.
 
-**L3. Shared background for related controls.** When spacing alone can't group controls, put them on one subtle shared surface (law of common region). A toolbar with B, I, U, S and three alignment buttons becomes two light-gray rounded groups with a gap between. Use one level of containment, never cards in cards.
+**L3. Shared background for related controls.** When spacing alone can't group controls, put them on one subtle shared surface (law of common region). A toolbar with B, I, U, S and three alignment buttons becomes two light-gray rounded groups with a gap between. Prefer one level of containment to cards in cards.
 
 ## Emphasis
 

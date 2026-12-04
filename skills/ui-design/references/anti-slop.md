@@ -1,11 +1,11 @@
 # AI slop tells
 
-Patterns that make a UI read as AI-generated. Each one alone can be fine. A screen reads as slop when several stack up: the same cream page, italic accent word, eyebrow, pill, three icon cards and arrow buttons that every model produces.
+Patterns that often make a UI read as AI-generated. Each one alone can be fine, and any of them can be the right choice in context. A screen reads as slop when several stack up: the same cream page, italic accent word, eyebrow, pill, three icon cards and arrow buttons that every model produces.
 
 ## How to use this list
 
 - **Building:** don't reach for any of these as a default. Use one only when it serves the brand and you can say why.
-- **Reviewing:** count the tells per screen. Two or more is a reason to cut until at most one deliberate one remains. Cut the cheapest first: badges, eyebrows, arrows, italics, glows.
+- **Reviewing:** count the tells per screen. When several stack up, consider cutting down to the ones that earn their place, starting with the cheapest: badges, eyebrows, arrows, italics, glows.
 - A tell the project chose on purpose (a brand font, a brand cream) stays. The problem is defaults, not the patterns themselves.
 
 The fix for most of this list is a real design system chosen before building. See "Start from a design system" at the end.
@@ -23,7 +23,7 @@ The fix for most of this list is a real design system chosen before building. Se
 
 **S2. Instrument Serif and look-alike display serifs.** Condensed, high-contrast serif headlines are the go-to AI serif. Choose display fonts for the brand. If you choose a serif, choose it on purpose and pair it.
 
-**S3. Over-tight tracking on display type.** Heavy condensed caps with negative letter-spacing until letters touch. Keep default tracking. Large sans headings can take a slight negative value (around -0.01em to -0.02em). Letters never collide.
+**S3. Over-tight tracking on display type.** Heavy condensed caps with negative letter-spacing until letters touch. Keep default tracking. Large sans headings can take a slight negative value (around -0.01em to -0.02em). Letters shouldn't collide.
 
 **S4. Eyebrows and label clutter.** A tiny uppercase, letter-spaced, often mono label above every section ("—— THE GAP", "INTERPRETABILITY RESEARCH LAB", "// data products"), and letter-spaced ALL CAPS taglines ("SPECIALTY COFFEE. EVERYDAY MAGIC."). The most frequent tell. Delete eyebrows that repeat the heading ("FAQ" above "Questions, answered"). Write subtitles in sentence case.
 
@@ -83,4 +83,4 @@ AI output converges on the same look because it has no taste input. Give it one 
 
 1. **Reference.** Get one or two sites or screenshots the user likes and match or combine their styling. Ask the user for them when starting a new product UI.
 2. **Fonts and colors chosen by the user.** Offer two or three directions (font pairing and an OKLCH palette with one accent), let the user pick or mix, and record the choice as tokens.
-3. **Build from tokens.** Every color, font, radius, shadow, duration and easing comes from the tokens. A value that isn't a token is a question, not a default.
+3. **Build from tokens.** Colors, fonts, radii, shadows, durations and easings come from the tokens. A value that isn't a token is worth a second look.

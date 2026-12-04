@@ -1,6 +1,6 @@
 # Audit and fix an existing frontend
 
-The goal is to bring an existing UI closer to these rules where users benefit. It is not a rewrite and not a rebrand.
+The goal is to bring an existing UI closer to these guidelines where users benefit. It is not a rewrite and not a rebrand. The guidelines are suggestions: the project's context decides which ones are worth applying, and some patterns that go against them are deliberate or don't matter.
 
 Copy this checklist into your notes and tick it off:
 
@@ -29,7 +29,7 @@ python3 <this skill's folder>/scripts/scan.py src
 python3 <this skill's folder>/scripts/scan.py src --only M3,M5,M7 --all
 ```
 
-It prints leads grouped by rule id and finding, capped at 12 per finding unless `--all`. A lead is not a verdict: open each one and judge it against the rule. Hits in tokens and shared primitives matter most. Hits in a rare marketing moment, or a choice the brand made on purpose, are usually fine.
+It prints leads grouped by guideline id and finding, capped at 12 per finding unless `--all`. A lead is not a verdict: open each one and judge it in context. Hits in tokens and shared primitives matter most. Hits in a rare marketing moment, or a choice the brand made on purpose, are usually fine.
 
 The scanner can't see behavior. Check these by hand in step 3: keyboard navigation that animates (M2), tooltip skip delay (M12), popover origin (M8), drag and release (M20-M22), crossfades showing two icons (M18), bold text shifting layout (T9), placeholder-only fields (U4), missing loading, empty and error states (U2).
 
@@ -46,7 +46,7 @@ For each screen:
 
 ## 4. Triage into a fix plan
 
-Write each finding as: rule id, location, problem, fix, impact. Order them:
+Write each finding as: guideline id, location, problem, fix, impact. Order them:
 
 1. **Broken or hard to use:** small hit areas, `100vh` hiding a CTA, placeholder-only labels, missing states, unreadable text, layout shift, keyboard lag, stuck hover on touch.
 2. **System-level fixes:** easing and duration tokens, press feedback in Button, origin and start scale in Popover and DropdownMenu, tooltip delays, alpha borders, tabular figures. One change fixes every screen.
@@ -55,7 +55,7 @@ Write each finding as: rule id, location, problem, fix, impact. Order them:
 
 Apply clear, local fixes from groups 1-3 directly. Ask before changing brand fonts, colors or backgrounds, rewriting marketing copy, removing sections, or changing behavior users rely on. Propose those as a short list of before and after options.
 
-Skip a rule when the project deliberately does otherwise and it works, or when the fix costs more than it gives. Say which rules you skipped and why.
+Leave a pattern alone when the project deliberately does otherwise and it works, when it doesn't affect users in practice, or when the fix costs more than it gives. Say what you left alone and why.
 
 ## 5. Fix in batches
 
@@ -68,8 +68,8 @@ Library notes:
 
 ## 6. Verify each batch
 
-Run the project's typecheck, lint and tests. Then look: before and after screenshots of the affected screens where you can take them, the interaction itself for motion changes, a mobile width and dark mode. Rerun the scanner with `--only` on the rules the batch addressed.
+Run the project's typecheck, lint and tests. Then look: before and after screenshots of the affected screens where you can take them, the interaction itself for motion changes, a mobile width and dark mode. Rerun the scanner with `--only` on the ids the batch addressed.
 
 ## 7. Report
 
-List the changes grouped by rule id with their locations, the decisions that need the user (with options), and what you left alone on purpose.
+List the changes grouped by guideline id with their locations, the decisions that need the user (with options), and what you left alone on purpose.

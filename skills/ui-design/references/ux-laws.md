@@ -1,6 +1,6 @@
 # UX laws as concrete patterns
 
-Each law comes with the component change it implies. Laws covered elsewhere: proximity (L2), common region (L3), Von Restorff (L5), Fitts's law and hit areas (L8, L9), frequency of use (M2).
+Each law comes with a component change it suggests. Further reading: Jon Yablonski's Laws of UX. Laws covered elsewhere: proximity (L2), common region (L3), Von Restorff (L5), Fitts's law and hit areas (L8, L9), frequency of use (M2).
 
 ## Contents
 
@@ -45,7 +45,7 @@ Each law comes with the component change it implies. Laws covered elsewhere: pro
 
 **U15. Put things where people expect them (Jakob's law).** Logo top left, cart and account top right, search at the top, primary action bottom right in dialogs. Novel layouts cost every user a moment of confusion.
 
-**U16. First and last positions are remembered (serial position effect).** The item you most want noticed (Upgrade, the key nav entry) goes first or last in a list, never in the middle.
+**U16. First and last positions are remembered (serial position effect).** The item you most want noticed (Upgrade, the key nav entry) goes first or last in a list rather than in the middle.
 
 **U17. Connect sequences (uniform connectedness).** Order steps (Ordered, Packed, Shipped, Delivered) are joined by a line, colored up to the current step and gray after it, so they read as one sequence.
 

@@ -1,5 +1,7 @@
 # Color, surfaces and images
 
+Further reading: Dan Liu's tips on choosing colors.
+
 ## Contents
 
 - Palettes: C1-C3
@@ -17,7 +19,7 @@
 
 Tailwind v4's default palette is already OKLCH.
 
-**C2. One hue per color scale.** Every shade of "blue" keeps the same hue and changes lightness (and chroma). Before: shades at hue 196 and 252, which read as cyan and lavender. After: all at hue 222. Not a hard rule: a slight hue shift toward lighter shades can be deliberate.
+**C2. One hue per color scale.** Every shade of "blue" keeps the same hue and changes lightness (and chroma). Before: shades at hue 196 and 252, which read as cyan and lavender. After: all at hue 222. A slight hue shift toward lighter shades can be deliberate.
 
 **C3. Gradients interpolate in OKLCH.** A blue-to-amber gradient in sRGB goes muddy gray in the middle (`#8d807b`); in OKLCH it stays vivid (`#df57a9`).
 

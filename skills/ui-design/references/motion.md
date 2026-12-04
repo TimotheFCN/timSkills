@@ -1,6 +1,6 @@
 # Motion
 
-Rules for UI animation: transitions, feedback, gestures. Code uses CSS, Tailwind and Motion (`motion/react`, formerly Framer Motion). Translate to the project's animation library.
+Guidelines for UI animation: transitions, feedback, gestures. The durations and curves are starting points to tune by eye, not exact requirements. Code uses CSS, Tailwind and Motion (`motion/react`, formerly Framer Motion). Translate to the project's animation library. Further reading: Emil Kowalski's writing on animation (M2 follows his frequency-of-use idea) and Raphael Salaja's userinterface.wiki.
 
 ## Contents
 
@@ -14,7 +14,7 @@ Rules for UI animation: transitions, feedback, gestures. Code uses CSS, Tailwind
 
 ## Tokens
 
-Put these in the project's tokens and use them everywhere.
+Good starting values if the project has no easing tokens of its own.
 
 ```css
 :root {
@@ -39,30 +39,30 @@ In Tailwind v4, defining `--ease-out` and `--ease-in-out` in `@theme` makes the 
 
 ## Whether to animate
 
-**M1. Animate with a purpose.** Motion should give feedback (press, success, error), orient (where something came from or went), keep continuity (the same object changing state), or mark a rare moment. Decoration that plays on every visit gets cut (S24). Direct the eye to one thing at a time: when a card opens, it comes forward and the rest dims or recedes.
+**M1. Animate with a purpose.** Motion should give feedback (press, success, error), orient (where something came from or went), keep continuity (the same object changing state), or mark a rare moment. Decoration that plays on every visit is usually worth cutting (S24). Direct the eye to one thing at a time: when a card opens, it comes forward and the rest dims or recedes.
 
 **M2. The more often it's used, the less it animates.**
-- Anything driven by the keyboard (arrow keys through a command palette or list, shortcuts) gets no transition. A 200ms highlight slide lags behind fast key presses. `transition: none`.
+- Anything driven by the keyboard (arrow keys through a command palette or list, shortcuts) is best without a transition. A 200ms highlight slide lags behind fast key presses. `transition: none`.
 - Hover on lists people use all day (inbox rows, tables, menus) is instant.
 - Things seen once (onboarding, a success screen, a landing page) can carry more motion.
 
 ## Timing and easing
 
-**M3. Keep UI animations at 300ms or less.** A 180ms select feels faster than a 400ms one. Use the table above. Only full-panel slides go up to 350ms. Longer durations are for marketing moments.
+**M3. Keep UI animations around 300ms or less.** A 180ms select feels faster than a 400ms one. Use the table above. Only full-panel slides go up to 350ms. Longer durations are for marketing moments.
 
 **M4. Exits are shorter than entrances.** About 20% shorter: 250ms in, 200ms out. The user already decided to dismiss.
 
 **M5. Pick easing by what the motion does.**
-- Entering or leaving: ease-out. It responds at once and settles gently. Never ease-in: at the same 300ms it feels slower because nothing happens at first.
+- Entering or leaving: ease-out. It responds at once and settles gently. Avoid ease-in here: at the same 300ms it feels slower because nothing happens at first.
 - Moving from one place to another on screen: ease-in-out, like a car accelerating and braking.
-- Never `linear` for movement. Linear is for progress bars, spinners and continuous loops.
+- Avoid `linear` for movement. Linear is for progress bars, spinners and continuous loops.
 - Prefer the custom curves in the tokens to CSS's built-in keywords, which are weak.
 
-**M6. No bounce on everyday UI.** Menus, dialogs, panels and lists settle without overshoot. Springs use `bounce: 0`. Save overshoot and bounce for rare, playful moments (a like, a reward, a pricing toggle on a marketing page), never for what people use all day.
+**M6. Little or no bounce on everyday UI.** Menus, dialogs, panels and lists settle without overshoot. Springs use `bounce: 0`. Save overshoot and bounce for rare, playful moments (a like, a reward, a pricing toggle on a marketing page), not for what people use all day.
 
 ## Enter, exit and swap
 
-**M7. Never animate from scale 0.** Something growing from a point looks like it comes from nowhere. Start near full size and fade in.
+**M7. Avoid animating from scale 0.** Something growing from a point looks like it comes from nowhere. Start near full size and fade in.
 
 ```css
 @keyframes enter { from { opacity: 0; scale: 0.97; } }
@@ -214,7 +214,7 @@ animate(field, { x: [0, -10, 10, -6, 6, -3, 0] }, { duration: 0.36 });
 
 Any crossfade that still looks off improves with about 2px of `filter: blur()` mid-transition.
 
-**M19. Roll changing numbers.** A value that changes in place (a counter, a multiplier, a price) rolls its digits like an odometer instead of swapping. NumberFlow (`@number-flow/react`) does this. Stats that appear on a page count up from a lower value and ease out onto the real one. Always with tabular figures (T8).
+**M19. Roll changing numbers.** A value that changes in place (a counter, a multiplier, a price) rolls its digits like an odometer instead of swapping. NumberFlow (`@number-flow/react`) does this. Stats that appear on a page count up from a lower value and ease out onto the real one. Pair it with tabular figures (T8).
 
 ## Gestures
 

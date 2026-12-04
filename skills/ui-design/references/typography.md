@@ -7,7 +7,7 @@
 - Text details: T13-T17
 - Icons next to text: T18
 
-Tailwind equivalents are in parentheses.
+Tailwind equivalents are in parentheses. Further reading: Dan Liu's tips on text layout.
 
 ## Hierarchy and rhythm
 
@@ -64,7 +64,7 @@ sup { line-height: 0; position: relative; vertical-align: baseline; top: -0.5em;
 
 **T13. Small caps for acronyms in running text.** "CRM", "REST API", "PDF" in full caps shout inside a sentence. `abbr { font-variant-caps: all-small-caps; }`. Only when the font has real small caps; synthesized ones look thin, so check first.
 
-**T14. Curly quotes and apostrophes.** Copy uses “ ” and ’ (It’s, don’t), never straight `"` and `'`. This is a text change, not CSS. In JSX write the characters directly, which also avoids `react/no-unescaped-entities`. Code, attributes and CSV stay straight.
+**T14. Curly quotes and apostrophes.** Copy reads better with “ ” and ’ (It’s, don’t) than with straight `"` and `'`. This is a text change, not CSS. In JSX write the characters directly, which also avoids `react/no-unescaped-entities`. Code, attributes and CSV stay straight.
 
 **T15. Truncate file names in the middle.** End truncation hides the extension, so "Q4 board update final ve…" twice tells nothing. Split the name and keep the extension.
 

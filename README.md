@@ -9,7 +9,7 @@ Agent skills I want on every machine, for every harness that reads a global skil
 | `principles` | Automatically, at the start of engineering work | Index is mine, `references/` comes from [pstack](https://github.com/cursor/plugins/tree/main/pstack) |
 | `typescript-best-practices` | Automatically, when working on `.ts`, `.tsx` or `.svelte` files | pstack, patched |
 | `unslop-text` | Only when called: `/unslop-text` in Claude Code, `$unslop-text` in Codex | pstack, renamed |
-| `ui-design` | Automatically, when building, reviewing or animating a web UI, or when asked to audit or unslop one | Mine, from 13 frontend design reels (see `skills/ui-design/SOURCES.md`) |
+| `ui-design` | Automatically, when building, reviewing or animating a web UI, or when asked to audit or unslop one | Mine |
 
 ## Using `ui-design`
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""List leads for a UI audit: code patterns that often break a ui-design rule.
+"""List leads for a UI audit: code patterns that often go against a ui-design guideline.
 
 Usage:
     python3 scan.py [PATH ...] [--all] [--only ID[,ID...]]
 
-PATH defaults to the current directory. Each hit names the rule id from the
+PATH defaults to the current directory. Each hit names the guideline id from the
 ui-design references (S = anti-slop, L = layout, T = typography, C = color,
 M = motion, U = UX laws). A hit is a lead, not a verdict: open the file and
 judge it in context. Standard library only.
