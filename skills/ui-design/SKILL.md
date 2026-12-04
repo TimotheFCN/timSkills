@@ -53,7 +53,7 @@ Reasonable starting points when the project doesn't say otherwise.
 
 ## Self-review before finishing
 
-1. Count the slop tells on each screen you touched. Cut until at most one deliberate one remains, and report any you keep, with the reason.
+1. Look for slop tells on each screen you touched. Cut the ones without a deliberate reason, and report any you keep, with the reason.
 2. Check the states: loading, empty, error, success, long text, missing data.
 3. If you can run the app, look at it at a mobile and a desktop width, in light and dark mode, and use the motion: open and close menus and dialogs, press buttons, tab through with the keyboard.
 4. Name the guideline ids that shaped the result. List anything flagged that you left as it is, with the reason.

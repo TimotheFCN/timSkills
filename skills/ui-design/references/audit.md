@@ -61,7 +61,7 @@ Leave a finding unfixed only for one of these reasons, and name it:
 - **Needs the user:** it falls under the ask list above.
 - **Not worth it:** the fix costs much more than it gives, such as a large refactor for a small polish gain. This reason doesn't apply to slop tells (S ids). They shape how the whole product is perceived and most are cheap to remove.
 
-Slop tells get a stricter bar. Keep one only when it is deliberate, and keep at most one per screen even then. "It doesn't hurt on its own" is not a reason: the tells read as slop because they stack.
+Slop tells get a stricter bar: keep one only when it is deliberate. "It doesn't hurt on its own" is not a reason, because the tells read as slop when they stack. Where several deliberate ones meet on one screen, check whether together they still read as generated, and raise it with the user if they do.
 
 ## 5. Fix in batches
 

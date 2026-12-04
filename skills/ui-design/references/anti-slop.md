@@ -5,7 +5,7 @@ Patterns that often make a UI read as AI-generated. Each one alone can be fine. 
 ## How to use this list
 
 - **Building:** don't reach for any of these as a default. Use one only when it serves the brand and you can say why.
-- **Reviewing:** count the tells per screen. Two or more is a reason to cut until at most one deliberate one remains. Cut the cheapest first: badges, eyebrows, arrows, italics, glows.
+- **Reviewing:** list the tells per screen and cut the ones without a deliberate reason. The stack is what reads as generated, so judge the screen as a whole, not each tell alone.
 - A tell the project chose on purpose (a brand font, a brand cream) stays, when there is evidence of the choice: the design system, brand guidelines or the user. Being already in the code, or harmless on its own, doesn't make it deliberate. The problem is defaults, not the patterns themselves.
 - Report every tell you keep, and why, so the user can decide.
 
