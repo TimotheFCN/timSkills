@@ -9,6 +9,11 @@ Agent skills I want on every machine, for every harness that reads a global skil
 | `principles` | Automatically, at the start of engineering work | Index is mine, `references/` comes from [pstack](https://github.com/cursor/plugins/tree/main/pstack) |
 | `typescript-best-practices` | Automatically, when working on `.ts`, `.tsx` or `.svelte` files | pstack, patched |
 | `unslop-text` | Only when called: `/unslop-text` in Claude Code, `$unslop-text` in Codex | pstack, renamed |
+| `ui-design` | Automatically, when building, reviewing or animating a web UI, or when asked to audit or unslop one | Mine, from 13 frontend design reels (see `skills/ui-design/SOURCES.md`) |
+
+## Using `ui-design`
+
+It loads on its own for UI work. To clean up an existing frontend, ask for an audit ("audit the UI in `apps/web` against ui-design") or call it directly: `/ui-design audit apps/web` in Claude Code, `$ui-design` in Codex. The audit maps the design system, runs `scripts/scan.py` for leads, fixes tokens and shared components first, and asks before touching brand fonts, colors or marketing copy.
 
 ## Install
 
