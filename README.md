@@ -1,59 +1,73 @@
 # timSkills
 
-A collection of agent skills I want on every machine, available to every agent that reads a global skills dir.
+Agent skills I want on every machine, for every harness that reads a global skills folder. The scripts run on macOS and Linux with the stock `bash`, `git` and `python3`.
 
-## Layout
+## Skills
 
-- `skills/<name>/SKILL.md` holds one skill per folder.
-- `scripts/install-global.sh` symlinks every skill into the global skills dir of each supported harness:
+| Skill | Loads | Source |
+| --- | --- | --- |
+| `principles` | Automatically, at the start of engineering work | Index is mine, `references/` comes from [pstack](https://github.com/cursor/plugins/tree/main/pstack) |
+| `typescript-best-practices` | Automatically, when working on `.ts`, `.tsx` or `.svelte` files | pstack, patched |
+| `unslop-text` | Only when called: `/unslop-text` in Claude Code, `$unslop-text` in Codex | pstack, renamed |
 
-  | Harness | Skills dir | Override |
-  | --- | --- | --- |
-  | Codex | `$CODEX_HOME/skills` | `CODEX_HOME` |
-  | Claude Code | `~/.claude/skills` | `CLAUDE_HOME` |
-  | Cursor | `~/.cursor/skills` | `CURSOR_HOME` |
-  | OpenCode | `~/.config/opencode/skills` | none |
+## Install
 
-- `skills.json` is the registry. Every skill in `skills/` needs an entry there.
-- `scripts/update-skills.py` re-downloads skills whose entry has a `repo`, and warns about any skill missing from the registry.
-
-## Registry
-
-A custom skill needs only:
-
-```json
-"unslop": { "origin": "custom" }
+```sh
+scripts/install-global.sh
 ```
 
-A skill from a git repo also records where it came from:
+The script symlinks each folder in `skills/` into two places:
 
-```json
-"pdf": {
-	"repo": "https://github.com/anthropics/skills",
-	"ref": "main",
-	"path": "skills/pdf"
-}
+| Folder | Read by | Override |
+| --- | --- | --- |
+| `~/.claude/skills` | Claude Code | `CLAUDE_CONFIG_DIR` |
+| `~/.agents/skills` | Codex, Cursor, OpenCode | none |
+
+It uses a folder only when one of its harnesses is installed; `FORCE_ALL=1` uses both. Each run also removes links into this repo that point at a deleted skill, and links that older versions of the script left in `~/.codex/skills`, `~/.cursor/skills` and `~/.config/opencode/skills`. Cursor and OpenCode read `~/.claude/skills` as well, so those old links made every skill show up twice. Links the script did not make stay untouched. Rerun it after pulling.
+
+## Updating from upstream
+
+```sh
+python3 scripts/update-skills.py           # every external skill
+python3 scripts/update-skills.py principles  # just one
 ```
 
-An entry can also carry `patches`, applied after every sync so local tweaks survive upstream updates:
+Each repo is cloned once per run. The diff lands in git, so review it before committing.
+
+`skills.json` registers every folder in `skills/`. There are three kinds of entry.
+
+A custom skill, which the script never touches:
 
 ```json
-"typescript-best-practices": {
+"my-skill": { "origin": "custom" }
+```
+
+A skill copied whole from a repo. `ref` defaults to `main` and must be a branch or tag. `path` is the folder that holds `SKILL.md`; leave it out when the repo holds only one skill:
+
+```json
+"pdf": { "repo": "https://github.com/anthropics/skills", "ref": "main", "path": "skills/pdf" }
+```
+
+A local skill that pulls some of its files from a repo. `SKILL.md` stays yours. Each `files` pair maps a repo glob to a target, and the one `*` in each carries over. The folders the targets write into (`references/` here) belong to the sync and are emptied before each copy, so a file deleted upstream disappears here too:
+
+```json
+"principles": {
 	"repo": "https://github.com/cursor/plugins",
-	"path": "pstack/skills/typescript-best-practices",
-	"patches": [
-		{ "find": "text to replace", "replace": "replacement" }
-	]
+	"files": { "pstack/skills/principle-*/SKILL.md": "references/*.md" }
 }
 ```
 
-Each patch targets files matching `file` (a glob under the skill folder, default `SKILL.md`) and fails the sync if `find` is no longer present, so drift from upstream is caught instead of silently skipped.
+Repo entries can carry `patches`, applied after every sync so local changes survive updates. A patch edits the files matching `file` (a glob under the skill folder, default `SKILL.md`), and fails the sync when `find` is gone, so upstream drift gets caught instead of silently dropped:
 
-`ref` defaults to `main` and must be a branch or tag, not a commit SHA. `path` points at the folder holding `SKILL.md`; leave it out and the script finds it, failing if the repo holds more than one. A skill folder can hold anything: templates, scripts, MCP configs. Updates copy the whole folder, and the install script symlinks it, so supporting files reach every harness. `.DS_Store` files are stripped during sync.
+```json
+"patches": [{ "find": "name: unslop\n", "replace": "name: unslop-text\n" }]
+```
 
-Run `python3 scripts/update-skills.py` to pull the latest version of every external skill. The diff lands in git, so you review updates before committing them.
+After syncing, the script:
 
-## Principles routing
+- writes `agents/openai.yaml` with `allow_implicit_invocation: false` for every skill whose `SKILL.md` sets `disable-model-invocation: true`. Claude Code and Cursor read the frontmatter flag, Codex reads only this file.
+- fails if a folder is missing from `skills.json` or the reverse, if a `SKILL.md` `name` differs from its folder name, if `SKILL.md` links a `references/*.md` file that does not exist, or if a `files` entry brought in a file that `SKILL.md` never links. A principle added upstream fails here until it gets an index line.
 
-The `principle-*` skills come from pstack and each carries `disable-model-invocation: true`, so harnesses that honor the flag never load them unprompted. The custom `principles` skill is the router: a one-line-trigger index in the style of poteto-mode's own index. The agent reads it, matches triggers against the task, and reads only the leaf `SKILL.md` files that apply. `typescript-best-practices` is deliberately left auto-invocable so it loads on any `.ts`/`.tsx` work without going through the index.
+## Why one `principles` skill
 
+Upstream ships each principle as its own skill with `disable-model-invocation: true`. Codex ignores that flag, so every principle description sat in its context on every task, and each one cluttered the slash menu in the other harnesses. Here they are reference files behind one index skill. The agent sees one short description, reads the index when engineering work starts, and opens only the references whose trigger matches. This is the progressive disclosure layout the Agent Skills format recommends, and it behaves the same in every harness.
